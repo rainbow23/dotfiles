@@ -1,0 +1,7 @@
+# yazi キー設定（標準のキー割り当てに追加する分だけを書く）
+
+[mgr]
+prepend_keymap = [
+	# カーソルのファイルがあるフォルダを開く（Windows: エクスプローラー / mac: Finder）
+	{ on = "E", run = "plugin explorer", desc = "Open the folder in Explorer / Finder" },
+]
