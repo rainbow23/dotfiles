@@ -1,0 +1,10 @@
+# yazi 設定（標準設定との差分だけを書く。書いていない項目は標準のまま）
+
+# Enter で開くエディタ（edit）
+# 標準は unix: $EDITOR（なければ vi）、windows: code（VS Code）
+# Windows（Git Bash）でも vim で開く。block = true で yazi を一時停止して同じ端末で開く
+[opener]
+edit = [
+	{ run = "${EDITOR:-vi} %s", desc = "$EDITOR", for = "unix", block = true },
+	{ run = "vim %s",           desc = "vim",     for = "windows", block = true },
+]
