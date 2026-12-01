@@ -43,6 +43,18 @@ export GOBIN=$GOPATH/bin
 export PATH=$PATH:$GOBIN
 
 ## -------------------------------------
+# yazi
+# -------------------------------------
+# 設定（theme.toml など）は dotfiles/yazi を直接読ませる。mac / Git Bash 共通
+# Windows 版 yazi は ~/.config/yazi を見ない（%AppData%\yazi\config）ため、環境変数で場所を指定する
+# Git Bash では Windows 版 yazi が読めるパス（C:/Users/...）に変換する
+if command -v cygpath > /dev/null 2>&1 ; then
+  export YAZI_CONFIG_HOME="$(cygpath -m "$HOME/dotfiles/yazi")"
+else
+  export YAZI_CONFIG_HOME="$HOME/dotfiles/yazi"
+fi
+
+## -------------------------------------
 # fzf
 # -------------------------------------
 if [ ! -f $HOME/.fzf/bin/fzf ] ; then

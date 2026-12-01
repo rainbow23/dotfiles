@@ -1,0 +1,60 @@
+# yazi テーマ（標準テーマとの差分だけを書く。書いていない項目は標準のまま）
+# 標準テーマは青の文字が多く、iTerm2 の黒背景では読みにくいため白に変える
+
+# ファイル種別ごとの色（rules は標準テーマを丸ごと置き換えるので、標準のルールを写して最後のフォルダだけ変える）
+# フォルダ名: 標準は青 → 白（太字でファイルと区別する）
+[filetype]
+rules = [
+	# Image
+	{ mime = "image/*", fg = "yellow" },
+	# Media
+	{ mime = "{audio,video}/*", fg = "magenta" },
+	# Archive
+	{ mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "red" },
+	# Document
+	{ mime = "application/{pdf,doc,rtf}", fg = "cyan" },
+	# Virtual file system
+	{ mime = "vfs/{absent,stale}", fg = "gray" },
+	# Special file
+	{ url = "*", is = "orphan", bg = "red" },
+	{ url = "*", is = "exec"  , fg = "green" },
+	# Dummy file
+	{ url = "*", is = "dummy", bg = "red" },
+	{ url = "*/", is = "dummy", bg = "red" },
+	# Fallback
+	{ url = "*/", fg = "white", bold = true },
+]
+
+# 現在のディレクトリ（上部のパス表示）
+[mgr]
+cwd = { fg = "white", bold = true }
+
+# タブ: 非選択タブの文字
+[tabs]
+inactive = { fg = "white", bg = "gray" }
+
+# ステータスバー左のモード表示
+[mode]
+normal_alt = { fg = "white", bg = "gray" }
+
+# ダイアログの枠・タイトル
+[confirm]
+border = { fg = "white" }
+title  = { fg = "white" }
+
+[spot]
+border  = { fg = "white" }
+title   = { fg = "white" }
+tbl_col = { fg = "white" }
+
+[pick]
+border = { fg = "white" }
+
+[input]
+border = { fg = "white" }
+
+[cmp]
+border = { fg = "white" }
+
+[tasks]
+border = { fg = "white" }
