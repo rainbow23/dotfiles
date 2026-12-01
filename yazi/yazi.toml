@@ -2,9 +2,10 @@
 
 # Enter で開くエディタ（edit）
 # 標準は unix: $EDITOR（なければ vi）、windows: code（VS Code）
-# Windows（Git Bash）でも vim で開く。block = true で yazi を一時停止して同じ端末で開く
+# Windows（Git Bash）ではネイティブ版 nvim で開く。block = true で yazi を一時停止して同じ端末で開く
+# （Git Bash 付属の vim は MSYS 版で、プラグインも入っていないため使わない）
 [opener]
 edit = [
 	{ run = "${EDITOR:-vi} %s", desc = "$EDITOR", for = "unix", block = true },
-	{ run = "vim %s",           desc = "vim",     for = "windows", block = true },
+	{ run = "nvim %s",          desc = "nvim",    for = "windows", block = true },
 ]
