@@ -9,3 +9,15 @@ edit = [
 	{ run = "${EDITOR:-vi} %s", desc = "$EDITOR", for = "unix", block = true },
 	{ run = "nvim %s",          desc = "nvim",    for = "windows", block = true },
 ]
+
+# Reveal（O で選べる「ファイルのあるフォルダを開く」）
+# 標準の Windows 用 `explorer /select,%s1` はパスを読み取れずドキュメントフォルダが開くことがあるため、
+# Git Bash の `explorer .` と同じくフォルダを直接渡す（%d1 = 1 つ目のファイルがあるフォルダ）
+# reveal は標準を丸ごと置き換えるので、Windows 以外は標準と同じ内容を写している
+reveal = [
+	{ run = "xdg-open %d1",         desc = "Reveal", for = "linux" },
+	{ run = "open -R %s1",          desc = "Reveal", for = "macos" },
+	{ run = "explorer %d1",         desc = "Reveal", for = "windows", orphan = true },
+	{ run = "termux-open %d1",      desc = "Reveal", for = "android" },
+	{ run = "clear; exiftool %s1; echo 'Press enter to exit'; read _", desc = "Show EXIF", for = "unix", block = true },
+]
