@@ -30,14 +30,39 @@ map('n', 'mc', function()
   require('bookmarks.commands').remove_bookmark()
   refresh()
 end, { desc = 'Bookmark remove' })
-map('n', 'mn', function()
+
+-- mn / mp: 今のバッファのブックマークとメモ（表示中のもの）を対象に次/前の行へ移動する
+local function marked_lines(bufnr)
+  local set = {}
+  local list = autocmds.get_buffer_bookmarks(bufnr)
+  for _, bm in ipairs(list and list.items or {}) do set[bm.line] = true end
+  for _, l in ipairs(require('rc.memo').memo_lines(bufnr)) do set[l] = true end
+  local lines = vim.tbl_keys(set)
+  table.sort(lines)
+  return lines
+end
+local function jump_mark(dir)
   local bufnr = vim.api.nvim_get_current_buf()
-  require('bookmarks.navigation').jump_to_next(autocmds.get_buffer_bookmarks(bufnr))
-end, { desc = 'Bookmark next' })
-map('n', 'mp', function()
-  local bufnr = vim.api.nvim_get_current_buf()
-  require('bookmarks.navigation').jump_to_prev(autocmds.get_buffer_bookmarks(bufnr))
-end, { desc = 'Bookmark prev' })
+  local cur   = vim.api.nvim_win_get_cursor(0)[1]
+  local lines = marked_lines(bufnr)
+  if #lines == 0 then
+    return vim.notify('No bookmarks / memos in file', vim.log.levels.INFO)
+  end
+  local target
+  if dir > 0 then
+    for _, l in ipairs(lines) do if l > cur then target = l; break end end
+  else
+    for i = #lines, 1, -1 do if lines[i] < cur then target = lines[i]; break end end
+  end
+  if not target then
+    return vim.notify(dir > 0 and 'No bookmarks / memos below current line'
+                              or 'No bookmarks / memos above current line', vim.log.levels.INFO)
+  end
+  vim.api.nvim_win_set_cursor(0, { target, 0 })
+  vim.cmd('normal! zz')
+end
+map('n', 'mn', function() jump_mark(1) end,  { desc = 'Bookmark / Memo next' })
+map('n', 'mp', function() jump_mark(-1) end, { desc = 'Bookmark / Memo prev' })
 map('n', 'ml', function()
   local bm_config = require('bookmarks').get_config()
   local title = '📖 Bookmarks'

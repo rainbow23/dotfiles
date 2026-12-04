@@ -1,6 +1,6 @@
 -- キーマップ一覧（telescope）。選択した項目の処理をそのまま実行する
 -- 各機能モジュールが M.register(group, items) で登録し、M.open(group) で一覧を開く
--- items: { { lhs = '<leader>ma', desc = '説明', fn = function() end }, ... }（登録順に表示）
+-- items: { { lhs = 'ma', desc = '説明', fn = function() end }, ... }（登録順に表示）
 local conf         = require('telescope.config').values
 local finders      = require('telescope.finders')
 local pickers      = require('telescope.pickers')
