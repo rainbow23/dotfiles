@@ -2,6 +2,8 @@
 -- yazi 側の設定（theme / keymap / plugins）は YAZI_CONFIG_HOME（dotfiles/yazi）がそのまま使われる
 
 -- nvim で編集できないファイル（Office・PDF・画像など）は OS の既定アプリで開く拡張子
+-- 通常は yazi 側の Enter（dotfiles/yazi/plugins/smart-open.yazi）が yazi を残したまま開くので、ここは保険
+-- （拡張子を変えるときは smart-open.yazi の表も合わせる）
 -- （csv や svg はテキストなので nvim で開く。exe などは誤って実行しないよう対象にしない）
 local external_exts = {
   xlsx = true, xlsm = true, xls = true,
