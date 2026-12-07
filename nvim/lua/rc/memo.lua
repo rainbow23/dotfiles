@@ -1,6 +1,6 @@
 -- メモ管理（extmarks ベース）
 -- ファイルを変更せず仮想行としてメモを表示し、~/.vim/memos.json に永続化する
--- キーマップ: ma=追加/編集 <leader>ms=リストから追加 <leader>me=候補編集 <leader>md=削除 <leader>ml=一覧
+-- キーマップ: <leader>ma=追加/編集 <leader>ms=リストから追加 <leader>me=候補編集 <leader>md=削除 <leader>ml=一覧
 --            <leader>mm=最近使ったメモ一覧（MRU）
 --            <leader>mk=memo のキーマップ一覧（選択して実行）
 --            一覧表示中は <M-1>=Recent <M-2>=Current <M-3>=Buffers <M-4>=All で切り替え
@@ -208,8 +208,8 @@ local function memo_mru_touch(filepath, line, text, old_text)
   memo_mru_write(list)
 end
 
--- メモ入力履歴: ma / <leader>ms で確定した文言を新しい順に保存する（~/.vim/memo_history.json）
--- ma の入力中に <C-r> でポップアップから選べる
+-- メモ入力履歴: <leader>ma / <leader>ms で確定した文言を新しい順に保存する（~/.vim/memo_history.json）
+-- <leader>ma の入力中に <C-r> でポップアップから選べる
 local memo_history_file = vim.fn.expand('~/.vim/memo_history.json')
 local MEMO_HISTORY_MAX  = 100
 
@@ -368,7 +368,7 @@ local function memo_add_or_edit()
     vim.cmd('redraw')
     if input == '' or not vim.api.nvim_buf_is_valid(bufnr) then return end
     -- <C-k> で選んだフィルターのまま確定したら、そのフィルターを適用状態（1 つだけ）にする
-    -- （次の ma でそのフィルター名が事前入力され、追加したメモも非表示にならない）
+    -- （次の <leader>ma でそのフィルター名が事前入力され、追加したメモも非表示にならない）
     local chosen = info and info.filter
     if chosen and memo_filter_prefix_match(input, chosen)
         and not (memo_filter_enabled and memo_active_filters[1] == chosen) then
@@ -1906,8 +1906,7 @@ end
 -- キーマップ登録と <leader>mk の一覧（rc/keymap_list.lua）を同じ表で管理する。並びは一覧の表示順
 local keymap_list = require('rc.keymap_list')
 keymap_list.register('memo', {
-  -- ma: Vim 標準の「マーク a を付ける」は使えなくなる（旧 <leader>ma）
-  { lhs = 'ma',         fn = memo_add_or_edit,                  desc = 'メモを追加/編集（入力中 <C-k> でフィルター、<C-r> で入力履歴）' },
+  { lhs = '<leader>ma', fn = memo_add_or_edit,                  desc = 'メモを追加/編集（入力中 <C-k> でフィルター、<C-r> で入力履歴）' },
   { lhs = '<leader>ms', fn = memo_select_from_list,             desc = '候補リストからメモを追加' },
   { lhs = '<leader>me', fn = memo_edit_candidates,              desc = '候補リストファイルを編集' },
   { lhs = '<leader>mf', fn = memo_add_template,                 desc = '定型メモを追加（呼び出し調査の起点）' },
