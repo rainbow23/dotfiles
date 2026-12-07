@@ -143,6 +143,14 @@ mouse_mode true
 // デフォルトシェル
 // default_shell "zsh"
 
+// 0.46 で変わった見た目を 0.44 までの見た目に戻す
+// ペインの枠: 0.45 から既定がタイトル行だけ（"titles"）になったので、全体を囲む枠に戻す
+pane_frame_style "full"
+// テーマ: 0.46 から既定テーマの配色が変わったので、以前の既定テーマ（"classic"）に戻す
+theme "classic"
+// スタックしたペイン: 0.45 からの一覧表示をやめ、以前の表示に戻す
+stacked_pane_list false
+
 // ステータスバー表示
 ui {
     pane_frames {
