@@ -7,6 +7,8 @@ export LANG
 
 source $HOME/dotfiles/source.sh
 source $HOME/dotfiles/etc/alias.sh
+# zellij セッション操作（zs, zstack。zsh の _zshrc と同じ）
+source $HOME/dotfiles/zellij/zellij-session.sh
 
 # zoxide: cd をよく使うフォルダへ移動できる版にする（zsh の _zshrc と同じく --cmd cd）
 # cd <フォルダ名の一部> で移動、cdi で候補を選んで移動。対話シェルで zoxide があるときだけ有効にする
