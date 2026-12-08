@@ -104,6 +104,8 @@ keybinds {
             }
             SwitchToMode "Normal"
         }
+        // インボックス（AI エージェントなどの通知状態の一覧）の表示切り替え: prefix + i（Ctrl o は unbind しているため）
+        bind "i" { ToggleSessionCard; SwitchToMode "Normal"; }
         // 終了
         bind "Esc" { SwitchToMode "Normal"; }
     }
