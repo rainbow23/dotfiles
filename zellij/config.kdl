@@ -73,9 +73,9 @@ keybinds {
         // デタッチ: prefix + d
         bind "d" { Detach; }
         // リネーム
-        bind "," { SwitchToMode "RenameTab"; TabNameInput 0; }
+        bind "," { SwitchToMode "RenameTab"; }
         // アクティブなペインのリネーム: prefix + .（入力後 Enter で確定、Esc でキャンセル）
-        bind "." { SwitchToMode "RenamePane"; PaneNameInput 0; }
+        bind "." { SwitchToMode "RenamePane"; }
         // ペイン移動
         bind "Right" { MoveFocus "Right"; SwitchToMode "Normal"; }
         bind "Left" { MoveFocus "Left"; SwitchToMode "Normal"; }
