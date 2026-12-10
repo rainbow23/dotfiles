@@ -6,4 +6,18 @@ prepend_keymap = [
 	{ on = "E", run = "plugin explorer", desc = "Open the folder in Explorer / Finder" },
 	# Enter: Excel などは既定アプリで開いて yazi は残る。それ以外は標準の open（plugins/smart-open.yazi）
 	{ on = "<Enter>", run = "plugin smart-open", desc = "Open (Office/PDF/images in the default app)" },
+
+	# T: Zellij のフローティングペインの yazi を隠し、通常のペインで開く（yazi は終了せず裏に残る）
+	#    ファイルなら Neovim で開き、フォルダならそのフォルダでシェルを開く
+	#    %h はカーソルのファイルのパス。yazi がシェル向けにクォートするので " で囲まない
+	{ on = "T", run = "shell --orphan 'p=%h; zellij action toggle-floating-panes; if [ -d \"$p\" ]; then zellij run --close-on-exit --cwd \"$p\" -- \"$SHELL\"; else zellij run --close-on-exit -- nvim \"$p\"; fi'", desc = "Hide Yazi and open in tiled pane (file: nvim / folder: shell)" },
+
+	# q: 今のタブだけ閉じる（最後のタブなら終了）。誤って q でタブが全部消えるのを防ぐ
+	{ on = "q", run = "close", desc = "Close current tab (quit if last)" },
+	# t t: カーソルがフォルダならそのフォルダ、それ以外なら今のフォルダで新しいタブを作る（plugins/smart-tab.yazi）
+	# 標準の t（今のフォルダで新しいタブ）は使えなくなる
+	{ on = ["t", "t"], run = "plugin smart-tab", desc = "Create a tab and enter the hovered directory" },
+	# t k / t j: 右 / 左のタブへ移動（標準の ] / [ と同じ）
+	{ on = ["t", "k"], run = "tab_switch 1 --relative", desc = "Switch to the next tab" },
+	{ on = ["t", "j"], run = "tab_switch -1 --relative", desc = "Switch to the previous tab" },
 ]
