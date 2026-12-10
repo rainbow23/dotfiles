@@ -115,6 +115,8 @@ keybinds {
             }
             SwitchToMode "Normal"
         }
+        // 新しいフローティングペインを作成: prefix + F
+        bind "F" { NewFloatingPane; SwitchToMode "Normal"; }
         // 終了
         bind "Esc" { SwitchToMode "Normal"; }
     }
