@@ -1,23 +1,38 @@
 # yazi 設定（標準設定との差分だけを書く。書いていない項目は標準のまま）
 
-# Enter で開くエディタ（edit）
+# Enter / O で開くエディタ（edit）
 # 標準は unix: $EDITOR（なければ vi）、windows: code（VS Code）
 # Windows（Git Bash）ではネイティブ版 nvim で開く。block = true で yazi を一時停止して同じ端末で開く
 # （Git Bash 付属の vim は MSYS 版で、プラグインも入っていないため使わない）
 [opener]
 edit = [
-	{ run = "${EDITOR:-vi} %s", desc = "$EDITOR", for = "unix", block = true },
-	{ run = "nvim %s",          desc = "nvim",    for = "windows", block = true },
+	{ run = "${EDITOR:-nvim} %s", desc = "nvim", for = "unix", block = true },
+	{ run = "nvim %s",            desc = "nvim", for = "windows", block = true },
+]
+
+# Open（O で選べる「既定アプリで開く」）
+# Windows は Git Bash の C:/... パスを \ 区切りにする必要があるため smart-open プラグインに任せる
+open = [
+	{ run = "xdg-open %s1",                    desc = "Open", for = "linux", orphan = true },
+	{ run = "open %s",                         desc = "Open", for = "macos" },
+	{ run = "ya emit plugin smart-open default", desc = "Open", for = "windows", orphan = true },
 ]
 
 # Reveal（O で選べる「ファイルのあるフォルダを開く」）
 # Git Bash から起動した yazi はパスが C:/... の / 区切りになり、explorer は読めずにドキュメントフォルダを開く。
 # Windows では explorer プラグイン（plugins/explorer.yazi。E キーと同じ）を ya emit で呼び、\ 区切りにして開く
-# reveal は標準を丸ごと置き換えるので、Windows 以外は標準と同じ内容を写している
+# reveal は標準を丸ごと置き換えるので、Windows 以外は標準と同じ内容を写している（O の一覧を3つにするため Show EXIF は外す）
 reveal = [
 	{ run = "xdg-open %d1",         desc = "Reveal", for = "linux" },
 	{ run = "open -R %s1",          desc = "Reveal", for = "macos" },
 	{ run = "ya emit plugin explorer", desc = "Reveal", for = "windows", orphan = true },
 	{ run = "termux-open %d1",      desc = "Reveal", for = "android" },
-	{ run = "clear; exiftool %s1; echo 'Press enter to exit'; read _", desc = "Show EXIF", for = "unix", block = true },
+]
+
+# O の一覧（Open with）を Reveal / Open / nvim の順にする（標準はファイルの種類ごとに並びが違う）
+# 一覧の先頭は標準の Enter でも使われるが、Enter は smart-open プラグインで nvim を直接開くので影響しない
+[open]
+rules = [
+	{ url = "*/", use = [ "reveal", "open", "edit" ] },
+	{ url = "*",  use = [ "reveal", "open", "edit" ] },
 ]

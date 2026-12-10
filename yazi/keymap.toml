@@ -4,7 +4,7 @@
 prepend_keymap = [
 	# カーソルのファイルがあるフォルダを開く（Windows: エクスプローラー / mac: Finder）
 	{ on = "E", run = "plugin explorer", desc = "Open the folder in Explorer / Finder" },
-	# Enter: Excel などは既定アプリで開いて yazi は残る。それ以外は標準の open（plugins/smart-open.yazi）
+	# Enter: Excel などは既定アプリで開いて yazi は残る。それ以外は nvim で開く（plugins/smart-open.yazi）
 	{ on = "<Enter>", run = "plugin smart-open", desc = "Open (Office/PDF/images in the default app)" },
 
 	# T: Zellij のフローティングペインの yazi を隠し、通常のペインで開く（yazi は終了せず裏に残る）
