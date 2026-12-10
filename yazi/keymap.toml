@@ -8,9 +8,8 @@ prepend_keymap = [
 	{ on = "<Enter>", run = "plugin smart-open", desc = "Open (Office/PDF/images in the default app)" },
 
 	# T: Zellij のフローティングペインの yazi を隠し、通常のペインで開く（yazi は終了せず裏に残る）
-	#    ファイルなら Neovim で開き、フォルダならそのフォルダでシェルを開く
-	#    %h はカーソルのファイルのパス。yazi がシェル向けにクォートするので " で囲まない
-	{ on = "T", run = "shell --orphan 'p=%h; zellij action toggle-floating-panes; if [ -d \"$p\" ]; then zellij run --close-on-exit --cwd \"$p\" -- \"$SHELL\"; else zellij run --close-on-exit -- nvim \"$p\"; fi'", desc = "Hide Yazi and open in tiled pane (file: nvim / folder: shell)" },
+	#    ファイルなら Neovim で開き、フォルダならそのフォルダでシェルを開く（plugins/zellij-open.yazi）
+	{ on = "T", run = "plugin zellij-open", desc = "Hide Yazi and open in tiled pane (file: nvim / folder: shell)" },
 
 	# q: 今のタブだけ閉じる（最後のタブなら終了）。誤って q でタブが全部消えるのを防ぐ
 	{ on = "q", run = "close", desc = "Close current tab (quit if last)" },
