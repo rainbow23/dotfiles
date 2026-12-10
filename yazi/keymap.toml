@@ -13,6 +13,8 @@ prepend_keymap = [
 
 	# q: 今のタブだけ閉じる（最後のタブなら終了）。誤って q でタブが全部消えるのを防ぐ
 	{ on = "q", run = "close", desc = "Close current tab (quit if last)" },
+	# Ctrl+c: 標準はタブを閉じる（q と同じ）ため、Esc と同じ「取り消し」にしてタブを閉じるのは q だけにする
+	{ on = "<C-c>", run = "escape", desc = "Cancel (same as Esc)" },
 	# t t: カーソルがフォルダならそのフォルダ、それ以外なら今のフォルダで新しいタブを作る（plugins/smart-tab.yazi）
 	# 標準の t（今のフォルダで新しいタブ）は使えなくなる
 	{ on = ["t", "t"], run = "plugin smart-tab", desc = "Create a tab and enter the hovered directory" },
