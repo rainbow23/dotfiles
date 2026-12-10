@@ -21,4 +21,6 @@ prepend_keymap = [
 	# t k / t j: 右 / 左のタブへ移動（標準の ] / [ と同じ）
 	{ on = ["t", "k"], run = "tab_switch 1 --relative", desc = "Switch to the next tab" },
 	{ on = ["t", "j"], run = "tab_switch -1 --relative", desc = "Switch to the previous tab" },
+	{ on = ["t", "m", "k"], run = "tab_swap 1", desc = "Move the current tab to the right" },
+	{ on = ["t", "m", "j"], run = "tab_swap -1", desc = "Move the current tab to the left" },
 ]
