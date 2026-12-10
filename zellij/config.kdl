@@ -81,9 +81,6 @@ keybinds {
         bind "Left" { MoveFocus "Left"; SwitchToMode "Normal"; }
         bind "Down" { MoveFocus "Down"; SwitchToMode "Normal"; }
         bind "o" { FocusNextPane; SwitchToMode "Normal"; }
-        // アクティブなペインを前後のペインと入れ替え: prefix + { / }（tmux の swap-pane 相当）
-        bind "{" { MovePaneBackwards; SwitchToMode "Normal"; }
-        bind "}" { MovePane; SwitchToMode "Normal"; }
         // アクティブなペインを前/次のタブへ移動: prefix + < / >
         bind "<" { BreakPaneLeft; SwitchToMode "Normal"; }
         bind ">" { BreakPaneRight; SwitchToMode "Normal"; }
@@ -106,9 +103,9 @@ keybinds {
         }
         // インボックス（AI エージェントなどの通知状態の一覧）の表示切り替え: prefix + i（Ctrl o は unbind しているため）
         bind "i" { ToggleSessionCard; SwitchToMode "Normal"; }
-        // アクティブなフローティングペインを、開く前にフォーカスしていたペインのスタックに加える: prefix + f
+        // アクティブなフローティングペインを、開く前にフォーカスしていたペインのスタックに加える: prefix + a（add）
         // （zellij-session.sh の zstack --replaced。in_place でアクティブなペインを一時的に置き換えて処理する）
-        bind "f" {
+        bind "a" {
             Run "bash" "-c" "source $HOME/dotfiles/zellij/zellij-session.sh && zellij-float-to-stack --replaced || sleep 3" {
                 in_place true
                 close_on_exit true
