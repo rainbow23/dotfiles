@@ -3,6 +3,7 @@
 alias hsn='hostname'
 alias ez='exec zsh -l'
 alias cl='clear'
+alias y='yazi'
 ## -------------------------------------
 # abbrev-alias
 ## -------------------------------------
