@@ -1,60 +1,40 @@
 # yazi テーマ（標準テーマとの差分だけを書く。書いていない項目は標準のまま）
-# 標準テーマは青の文字が多く、iTerm2 の黒背景では読みにくいため白に変える
+# 標準テーマは iTerm2 などの黒背景で読みにくい色があるため、黒背景向けの flavor（配色セット）を使う
+# flavor は flavors/ にある（ya pkg add yazi-rs/flavors:catppuccin-mocha で追加。package.toml に記録）
+# ここに色を書くと flavor の色より優先されるので、flavor の色を変えたいときだけ書く
 
-# ファイル種別ごとの色（rules は標準テーマを丸ごと置き換えるので、標準のルールを写して最後のフォルダだけ変える）
-# フォルダ名: 標準は青 → 白（太字でファイルと区別する）
+[flavor]
+dark  = "catppuccin-mocha"
+light = "catppuccin-mocha"
+
+# 黒背景だと Catppuccin Mocha の青い文字（フォルダ・タブ・モード表示）が見にくいため、以下だけ変える
+# 色は Catppuccin Mocha の色から選ぶ（#cdd6f4 = 白に近い文字色、#f9e2af = 黄、#45475a = 灰、#1e1e2e = 紺）
+
+# フォルダ名: 青 → 白に近い文字色の太字（ファイルと太字で区別する）
+# rules は flavor のルールを丸ごと置き換えるので、flavor のルールを写して最後のフォルダだけ変える
 [filetype]
 rules = [
 	# Image
-	{ mime = "image/*", fg = "yellow" },
+	{ mime = "**/image/*", fg = "#94e2d5" },
 	# Media
-	{ mime = "{audio,video}/*", fg = "magenta" },
+	{ mime = "**/{audio,video}/*", fg = "#f9e2af" },
 	# Archive
-	{ mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "red" },
+	{ mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#f5c2e7" },
 	# Document
-	{ mime = "application/{pdf,doc,rtf}", fg = "cyan" },
+	{ mime = "**/application/{pdf,doc,rtf}", fg = "#a6e3a1" },
 	# Virtual file system
-	{ mime = "vfs/{absent,stale}", fg = "gray" },
-	# Special file
-	{ url = "*", is = "orphan", bg = "red" },
-	{ url = "*", is = "exec"  , fg = "green" },
-	# Dummy file
-	{ url = "*", is = "dummy", bg = "red" },
-	{ url = "*/", is = "dummy", bg = "red" },
+	{ mime = "vfs/{absent,stale}", fg = "#9399b2" },
 	# Fallback
-	{ url = "*/", fg = "white", bold = true },
+	{ url = "*", fg = "#cdd6f4" },
+	{ url = "*/", fg = "#cdd6f4", bold = true },
 ]
 
-# 現在のディレクトリ（上部のパス表示）
-[mgr]
-cwd = { fg = "white", bold = true }
-
-# タブ: 非選択タブの文字
+# タブ: 選択中は黄の背景に紺の太字、選択していないタブは灰の背景に白に近い文字
 [tabs]
-inactive = { fg = "white", bg = "gray" }
+active   = { fg = "#1e1e2e", bg = "#f9e2af", bold = true }
+inactive = { fg = "#cdd6f4", bg = "#45475a" }
 
-# ステータスバー左のモード表示
+# ステータスバー左のモード表示（NOR など）: タブと同じ色にする
 [mode]
-normal_alt = { fg = "white", bg = "gray" }
-
-# ダイアログの枠・タイトル
-[confirm]
-border = { fg = "white" }
-title  = { fg = "white" }
-
-[spot]
-border  = { fg = "white" }
-title   = { fg = "white" }
-tbl_col = { fg = "white" }
-
-[pick]
-border = { fg = "white" }
-
-[input]
-border = { fg = "white" }
-
-[cmp]
-border = { fg = "white" }
-
-[tasks]
-border = { fg = "white" }
+normal_main = { fg = "#1e1e2e", bg = "#f9e2af", bold = true }
+normal_alt  = { fg = "#cdd6f4", bg = "#45475a" }
