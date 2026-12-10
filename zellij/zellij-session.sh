@@ -30,41 +30,53 @@ zellij-select-session() {
 
 alias zs='zellij-select-session'
 
-# 今のタブのフローティングペイン（ターミナルのみ）の id を 1 行ずつ出す
-_zellij-floating-pane-ids() {
-  zellij action list-panes -s -j 2>/dev/null | awk '
-    /^    "id":/       { gsub(/[^0-9]/, "", $2); id = $2 }
-    /"is_plugin":/   { plugin = ($2 ~ /true/) }
-    /"is_floating":/ { if (!plugin && $2 ~ /true/) print id }
+# ターミナルのペインを 1 行ずつ「id floating suppressed tab_id」の形で出す（1/0。プラグインは除く）
+_zellij-terminal-panes() {
+  zellij action list-panes -s -t -j 2>/dev/null | awk '
+    function flag(v) { return v ~ /true/ ? 1 : 0 }
+    /^    "id":/            { gsub(/[^0-9]/, "", $2); id = $2 }
+    /^    "is_plugin":/     { plugin = flag($2) }
+    /^    "is_floating":/   { floating = flag($2) }
+    /^    "is_suppressed":/ { suppressed = flag($2) }
+    /^    "tab_id":/        { gsub(/[^0-9]/, "", $2); tab = $2 }
+    /^  }/                  { if (!plugin) print id, floating, suppressed, tab }
   '
 }
 
 # zstack - 今のフローティングペインを、フローティングペインを開く前にフォーカスしていたペインのスタックに加える
 #   - フローティングペインの中で実行する
 #   - フローティングペインを隠すとフォーカスが元のペインに戻るので、そのペインを加える先にする
-#   - --other: 自分以外のフローティングペイン（1 つだけのとき）を加える。prefix + f から使う
+#   - --replaced: prefix + f から使う。prefix + f はアクティブなフローティングペインをこの関数を動かす
+#     ペインで一時的に置き換える（in_place）ので、置き換えられて隠れたペインを加える
 zellij-float-to-stack() {
   if [[ -z $ZELLIJ_PANE_ID ]]; then
     echo "Not in a zellij pane."
     return 1
   fi
-  local ids float target
-  ids=$(_zellij-floating-pane-ids)
-  if [[ $1 == --other ]]; then
-    ids=$(grep -vx "$ZELLIJ_PANE_ID" <<< "$ids")
-    if [[ -z $ids ]]; then
-      echo "No floating pane."
+  local panes self float target
+  panes=$(_zellij-terminal-panes)
+  self=$(awk -v id="$ZELLIJ_PANE_ID" '$1 == id' <<< "$panes")
+  if [[ -z $self ]]; then
+    echo "Could not find this pane."
+    return 1
+  fi
+  # 自分がフローティングでなければ対象外（--replaced では、置き換えたペインがフローティングでなかったことになる）
+  if [[ $(awk '{ print $2 }' <<< "$self") != 1 ]]; then
+    echo "This pane is not floating."
+    return 1
+  fi
+  if [[ $1 == --replaced ]]; then
+    # 同じタブで隠れている（suppressed）ペインが置き換えたペイン
+    float=$(awk -v tab="$(awk '{ print $4 }' <<< "$self")" '$3 == 1 && $4 == tab { print $1 }' <<< "$panes")
+    if [[ -z $float ]]; then
+      echo "Could not find the floating pane."
       return 1
-    elif [[ $(wc -l <<< "$ids") -gt 1 ]]; then
-      echo "More than one floating pane. Run zstack in the pane instead."
+    elif [[ $(wc -l <<< "$float") -gt 1 ]]; then
+      echo "More than one hidden pane. Run zstack in the pane instead."
       return 1
     fi
-    float="terminal_$ids"
+    float="terminal_$float"
   else
-    if ! grep -qx "$ZELLIJ_PANE_ID" <<< "$ids"; then
-      echo "This pane is not floating."
-      return 1
-    fi
     float="terminal_$ZELLIJ_PANE_ID"
   fi
 
@@ -77,6 +89,7 @@ zellij-float-to-stack() {
     return 1
   fi
 
+  # 隠れているペインも、通常のペインに戻すと表示される
   zellij action toggle-pane-embed-or-floating --pane-id "$float"
   zellij action stack-panes -- "$target" "$float"
 }

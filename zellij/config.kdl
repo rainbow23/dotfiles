@@ -106,11 +106,11 @@ keybinds {
         }
         // インボックス（AI エージェントなどの通知状態の一覧）の表示切り替え: prefix + i（Ctrl o は unbind しているため）
         bind "i" { ToggleSessionCard; SwitchToMode "Normal"; }
-        // フローティングペインを、開く前にフォーカスしていたペインのスタックに加える: prefix + f
-        // （zellij-session.sh の zstack --other。フローティングペインが 1 つのときだけ使える）
+        // アクティブなフローティングペインを、開く前にフォーカスしていたペインのスタックに加える: prefix + f
+        // （zellij-session.sh の zstack --replaced。in_place でアクティブなペインを一時的に置き換えて処理する）
         bind "f" {
-            Run "bash" "-c" "source $HOME/dotfiles/zellij/zellij-session.sh && zellij-float-to-stack --other || sleep 3" {
-                floating true
+            Run "bash" "-c" "source $HOME/dotfiles/zellij/zellij-session.sh && zellij-float-to-stack --replaced || sleep 3" {
+                in_place true
                 close_on_exit true
             }
             SwitchToMode "Normal"
