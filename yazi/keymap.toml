@@ -23,4 +23,10 @@ prepend_keymap = [
 	{ on = ["t", "j"], run = "tab_switch -1 --relative", desc = "Switch to the previous tab" },
 	{ on = ["t", "m", "k"], run = "tab_swap 1", desc = "Move the current tab to the right" },
 	{ on = ["t", "m", "j"], run = "tab_swap -1", desc = "Move the current tab to the left" },
+
+	# F: 入力しながら絞り込み、1件になったらそのまま開く（plugins/smart-filter.yazi。Enter で開くファイルは smart-open と同じ開き方。標準の f は残す）
+	{ on = "F", run = "plugin smart-filter", desc = "Smart filter" },
+	# i: プレビューを最大化 / 元に戻す、I: プレビューを隠す / 表示する（plugins/toggle-pane.yazi）
+	{ on = "i", run = "plugin toggle-pane max-preview", desc = "Maximize or restore the preview pane" },
+	{ on = "I", run = "plugin toggle-pane min-preview", desc = "Show or hide the preview pane" },
 ]
