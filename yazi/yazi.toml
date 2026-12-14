@@ -36,3 +36,24 @@ rules = [
 	{ url = "*/", use = [ "reveal", "open", "edit" ] },
 	{ url = "*",  use = [ "reveal", "open", "edit" ] },
 ]
+
+# ファイルの種類（MIME）を中身ではなく拡張子・ファイル名で判定する（plugins/mime-ext.yazi）
+# 標準は file コマンドで各ファイルの先頭を読むため、Box などのクラウドのフォルダを開くと
+# 一覧のファイルが全部ダウンロードされてしまう。拡張子で判定すればファイルを読まない
+# （mime-ext は Yazi 26.1.22 に合わせた版（rev 75f6f72）に package.toml で固定している）
+[plugin]
+prepend_fetchers = [
+	{ id = "mime", url = "local://*",  run = "mime-ext.local",  prio = "high" },
+	{ id = "mime", url = "remote://*", run = "mime-ext.remote", prio = "high" },
+]
+
+# Box のフォルダ（パスに /Box/ を含む場所。例: Windows の C:\Users\<ユーザー名>\Box）では、ファイルのプレビューと
+# 先読みをしない。プレビューのためにカーソルを合わせたファイルがダウンロードされるのを防ぐ
+# フォルダのプレビュー（中の一覧）はファイルを読まないのでそのまま出す（先頭の */ の行。標準と同じ）
+prepend_previewers = [
+	{ url = "*/",        run = "folder" },
+	{ url = "**/Box/**", run = "noop" },
+]
+prepend_preloaders = [
+	{ url = "**/Box/**", run = "noop" },
+]

@@ -3,6 +3,11 @@ use = "yazi-rs/plugins:toggle-pane"
 rev = "4ffa48f"
 hash = "9c7987da2d2a2120dac33abb64132004"
 
+[[plugin.deps]]
+use = "yazi-rs/plugins:mime-ext"
+rev = "75f6f72"
+hash = "697dedf943b96764e0c5d535d6378f82"
+
 [[flavor.deps]]
 use = "yazi-rs/flavors:catppuccin-mocha"
 rev = "38c08d8"
