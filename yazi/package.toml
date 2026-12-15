@@ -1,12 +1,12 @@
 [[plugin.deps]]
 use = "yazi-rs/plugins:toggle-pane"
-rev = "4ffa48f"
-hash = "9c7987da2d2a2120dac33abb64132004"
+rev = "a2dbdf0"
+hash = "5b2fbef7d1513ce38ff72623a071a5e"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:mime-ext"
-rev = "75f6f72"
-hash = "697dedf943b96764e0c5d535d6378f82"
+rev = "a2dbdf0"
+hash = "606a2b2f306ad947de3fc805ad9ecee3"
 
 [[flavor.deps]]
 use = "yazi-rs/flavors:catppuccin-mocha"

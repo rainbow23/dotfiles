@@ -1,4 +1,4 @@
---- @since 25.12.29
+--- @since 26.8.15
 --- See https://www.iana.org/assignments/media-types/media-types.xhtml
 
 local FILES = {
@@ -39,9 +39,11 @@ local EXTS = {
 	acutc = "application/acucorp",
 	adp = "audio/adpcm",
 	aep = "application/audiograph",
+	aff = "text/plain",
 	afm = "application/font-type1",
 	afp = "application/ibm.modcap",
 	ahead = "application/ahead.space",
+	ahk = "text/plain",
 	ai = "application/postscript",
 	aif = "audio/aiff",
 	aifc = "audio/aiff",
@@ -84,6 +86,7 @@ local EXTS = {
 	bin = "application/octet-stream",
 	blb = "application/blorb",
 	blend = "application/blender",
+	blend1 = "application/blender",
 	blorb = "application/blorb",
 	bmi = "application/bmi",
 	bmp = "image/bmp",
@@ -231,6 +234,7 @@ local EXTS = {
 	edx = "application/novadigm.edx",
 	efif = "application/picsel",
 	ei6 = "application/pg.osasli",
+	el = "text/plain",
 	elc = "application/octet-stream",
 	emf = "application/msmetafile",
 	eml = "message/rfc822",
@@ -327,6 +331,7 @@ local EXTS = {
 	gv = "text/graphviz",
 	gxf = "application/gxf",
 	gxt = "application/geonext",
+	gz = "application/gzip",
 	h = "text/c",
 	h261 = "video/h261",
 	h263 = "video/h263",
@@ -342,6 +347,7 @@ local EXTS = {
 	hpp = "text/c",
 	hps = "application/hp-hps",
 	hqx = "application/mac-binhex40",
+	hs = "text/haskell",
 	htke = "application/kenameaapp",
 	htm = "text/html",
 	html = "text/html",
@@ -400,6 +406,7 @@ local EXTS = {
 	jxl = "image/jxl",
 	kar = "audio/midi",
 	karbon = "application/kde.karbon",
+	kdl = "application/kdl",
 	kfo = "application/kde.kformula",
 	kia = "application/kidspiration",
 	kml = "application/google-earth.kml+xml",
@@ -410,6 +417,8 @@ local EXTS = {
 	kpr = "application/kde.kpresenter",
 	kpt = "application/kde.kpresenter",
 	kpxx = "application/ds-keypoint",
+	kra = "application/krita",
+	["kra~"] = "application/krita",
 	ksp = "application/kde.kspread",
 	ktr = "application/kahootz",
 	ktx = "image/ktx",
@@ -422,6 +431,7 @@ local EXTS = {
 	lbe = "application/llamagraphics.life-balance.exchange+xml",
 	les = "application/hhe.lesson-player",
 	lha = "application/lzh-compressed",
+	lhs = "text/literate-haskell",
 	link66 = "application/route66.link66+xml",
 	list = "text/plain",
 	list3820 = "application/ibm.modcap",
@@ -429,13 +439,20 @@ local EXTS = {
 	lnk = "application/ms-shortcut",
 	log = "text/plain",
 	lostxml = "application/lost+xml",
+	lrc = "text/plain",
 	lrf = "application/octet-stream",
 	lrm = "application/ms-lrm",
+	lrz = "application/lrzip",
+	lst = "text/plain",
 	ltf = "application/frogans.ltf",
 	lua = "text/lua",
 	lvp = "audio/lucent.voice",
 	lwp = "application/lotus-wordpro",
+	lz = "application/lzip",
+	lz4 = "application/lz4",
 	lzh = "application/lzh-compressed",
+	lzma = "application/lzma",
+	lzo = "application/lzop",
 	m13 = "application/msmediaview",
 	m14 = "application/msmediaview",
 	m1v = "video/mpeg",
@@ -850,6 +867,7 @@ local EXTS = {
 	tif = "image/tiff",
 	tiff = "image/tiff",
 	tmo = "application/tmobile-livetv",
+	tofu = "text/hcl",
 	toml = "text/toml",
 	torrent = "application/bittorrent",
 	tpl = "application/groove-tool-template",
@@ -879,6 +897,7 @@ local EXTS = {
 	uoml = "application/uoml+xml",
 	uri = "text/uri-list",
 	uris = "text/uri-list",
+	url = "application/mswinurl",
 	urls = "text/uri-list",
 	ustar = "application/ustar",
 	utz = "application/uiq.theme",
@@ -917,6 +936,7 @@ local EXTS = {
 	vcg = "application/groove-vcard",
 	vcs = "text/vcalendar",
 	vcx = "application/vcx",
+	vim = "text/plain",
 	vis = "application/visionary",
 	viv = "video/vivo",
 	vob = "video/ms-vob",
@@ -1049,6 +1069,7 @@ local EXTS = {
 	zirz = "application/zul",
 	zmm = "application/handheld-entertainment+xml",
 	zsh = "text/shellscript",
+	zst = "application/zstd",
 }
 
 local options = ya.sync(
@@ -1056,6 +1077,7 @@ local options = ya.sync(
 		return {
 			with_files = st.with_files,
 			with_exts = st.with_exts,
+			custom_only = st.custom_only,
 			fallback_file1 = st.fallback_file1,
 		}
 	end
@@ -1068,65 +1090,64 @@ function M:setup(opts)
 
 	self.with_files = opts.with_files
 	self.with_exts = opts.with_exts
+	self.custom_only = opts.custom_only
 	self.fallback_file1 = opts.fallback_file1
 end
 
 function M:fetch(job)
 	local opts = options()
-	local merged_files = ya.dict_merge(FILES, opts.with_files or {})
-	local merged_exts = ya.dict_merge(EXTS, opts.with_exts or {})
+	local merged_files = opts.with_files or {}
+	local merged_exts = opts.with_exts or {}
 
-	local updates, unknown, state = {}, {}, {}
-	for i, file in ipairs(job.files) do
-		if file.cha.is_dummy then
-			state[i] = false
-			goto continue
-		end
-
-		local mime
-		if file.cha.len == 0 then
-			mime = "inode/empty"
-		else
-			mime = merged_files[(file.url.name or ""):lower()]
-			mime = mime or merged_exts[(file.url.ext or ""):lower()]
-		end
-
-		if mime then
-			updates[file.url], state[i] = mime, true
-		elseif opts.fallback_file1 then
-			unknown[#unknown + 1] = file
-		else
-			updates[file.url], state[i] = "application/octet-stream", true
-		end
-		::continue::
+	if not opts.custom_only then
+		merged_files = ya.dict_merge(FILES, merged_files)
+		merged_exts = ya.dict_merge(EXTS, merged_exts)
 	end
 
-	if next(updates) then
-		ya.emit("update_mimes", { updates = updates })
-	end
+	return ya.co(function()
+		local updates, unknown = {}, {}
+		for _, file in ipairs(job.files) do
+			if file.cha.is_dummy then
+				coroutine.yield(file, { retry = true })
+				goto continue
+			end
 
-	if #unknown > 0 then
-		return self.fallback_builtin(job, unknown, state)
-	end
+			local mime
+			if file.cha.len == 0 then
+				mime = "inode/empty"
+			else
+				mime = merged_files[(file.url.name or ""):lower()]
+				mime = mime or merged_exts[(file.url.ext or ""):lower()]
+			end
 
-	return state
+			if not mime and opts.fallback_file1 then
+				unknown[#unknown + 1] = file
+			elseif not mime then
+				mime = "application/octet-stream"
+			end
+
+			if mime and coroutine.yield(file, { mime }) then
+				updates[file.url] = mime
+			end
+			::continue::
+		end
+
+		if next(updates) then
+			ya.emit("update_mimes", { updates = updates })
+		end
+
+		if #unknown > 0 then
+			self.fallback_builtin(job, unknown)
+		end
+	end)
 end
 
-function M.fallback_builtin(job, unknown, state)
-	local indices = {}
-	for i, f in ipairs(job.files) do
-		indices[f:hash()] = i
+function M.fallback_builtin(job, unknown)
+	local next = require("mime.local"):fetch(ya.dict_merge(job, { files = unknown }))
+	local file, result = next()
+	while file do
+		file, result = next(coroutine.yield(file, result))
 	end
-
-	local result = require("mime.local"):fetch(ya.dict_merge(job, { files = unknown }))
-	for i, f in ipairs(unknown) do
-		if type(result) == "table" then
-			state[indices[f:hash()]] = result[i]
-		else
-			state[indices[f:hash()]] = result
-		end
-	end
-	return state
 end
 
 return M
