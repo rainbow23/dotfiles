@@ -64,6 +64,7 @@ local memo_filters        = {}    -- { { name = 'HOGE', color = '#FFD700' }, ...
 local memo_active_filters = {}    -- 適用中のフィルター名のリスト
 local memo_filter_enabled = false -- トグル状態（false なら全メモ表示）
 local memo_session_states = {}    -- { [session_name] = { active = {...}, enabled = bool } }
+local memo_all_hidden     = false -- <leader>mh で全メモを非表示中か（保存しない。nvim を開き直すと表示に戻る）
 
 local function memo_filters_load()
   local f = io.open(memo_filters_file, 'r')
@@ -125,6 +126,11 @@ local function memo_matches_filter(text)
     if memo_belongs_to(text, name) then return true end
   end
   return false
+end
+
+-- バッファにメモを表示するか（全メモ非表示中なら表示しない。一覧や移動はフィルターだけで判定する）
+local function memo_shown(text)
+  return not memo_all_hidden and memo_matches_filter(text)
 end
 
 
@@ -259,7 +265,7 @@ end
 -- （extmark を残すことで非表示中も行編集に位置が追従し、保存時の位置ずれを防ぐ）
 local function memo_set_extmark(bufnr, line0, text, color)
   local opts = {}
-  if memo_matches_filter(text) then
+  if memo_shown(text) then
     opts.virt_lines       = { { { '  📝 ' .. text, memo_hl_group(memo_display_color(text, color)) } } }
     opts.virt_lines_above = false
   end
@@ -278,7 +284,7 @@ local function memo_refresh_buf(bufnr)
     local pos = vim.api.nvim_buf_get_extmark_by_id(bufnr, memo_ns, id, {})
     if pos and pos[1] then
       local opts = { id = id }
-      if memo_matches_filter(m.text) then
+      if memo_shown(m.text) then
         opts.virt_lines       = { { { '  📝 ' .. m.text, memo_hl_group(memo_display_color(m.text, m.color)) } } }
         opts.virt_lines_above = false
       end
@@ -291,6 +297,13 @@ local function memo_refresh_all_bufs()
   for bufnr in pairs(buf_memos) do
     if vim.api.nvim_buf_is_valid(bufnr) then memo_refresh_buf(bufnr) end
   end
+end
+
+-- すべてのメモの表示 / 非表示を切り替える（メモ自体は消さない）
+local function memo_toggle_all_hidden()
+  memo_all_hidden = not memo_all_hidden
+  memo_refresh_all_bufs()
+  vim.notify(memo_all_hidden and 'メモ: すべて非表示' or 'メモ: 表示', vim.log.levels.INFO)
 end
 
 -- extmark の現在行を読み取って JSON に書き出す
@@ -1921,6 +1934,7 @@ keymap_list.register('memo', {
   { lhs = '<leader>mg', fn = memo_filter_set,                   desc = 'フィルターを決定（カーソル配下 or 新規入力）' },
   { lhs = '<leader>mt', fn = memo_filter_toggle,                desc = 'フィルターの ON/OFF を切り替え（ポップアップ）' },
   { lhs = '<leader>mo', fn = memo_filter_pick,                  desc = 'フィルター一覧（telescope）' },
+  { lhs = '<leader>mh', fn = memo_toggle_all_hidden,            desc = 'すべてのメモを非表示 / 表示（切り替え）' },
   { lhs = '<leader>mr', fn = memo_force_reload,                 desc = '現在のバッファのメモを再読み込み' },
   { lhs = '<leader>mp', fn = function() keymap_list.open('memo') end, desc = 'memo のキーマップ一覧' },
 })
