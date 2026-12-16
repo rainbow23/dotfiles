@@ -6,6 +6,11 @@ prepend_keymap = [
 	{ on = "E", run = "plugin explorer", desc = "Open the folder in Explorer / Finder" },
 	# Enter: Excel などは既定アプリで開いて yazi は残る。それ以外は nvim で開く（plugins/smart-open.yazi）
 	{ on = "<Enter>", run = "plugin smart-open", desc = "Open (Office/PDF/images in the default app)" },
+	# l: フォルダなら中に入り、ファイルなら Enter と同じ開き方で開く（plugins/smart-open.yazi）
+	# 公式の smart-enter はファイルを O の一覧の先頭（Reveal）で開いてしまうため使わない
+	{ on = "l", run = "plugin smart-open enter", desc = "Enter the child directory, or open the file" },
+	# p: カーソルがフォルダならその中へ、ファイルなら今のフォルダへ貼り付ける（plugins/smart-paste.yazi。標準の P（上書き貼り付け）は残す）
+	{ on = "p", run = "plugin smart-paste", desc = "Paste into the hovered directory or CWD" },
 
 	# T: Zellij のフローティングペインの yazi を隠し、通常のペインで開く（yazi は終了せず裏に残る）
 	#    ファイルなら Neovim で開き、フォルダならそのフォルダでシェルを開く（plugins/zellij-open.yazi）
