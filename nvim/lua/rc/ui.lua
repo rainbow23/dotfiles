@@ -28,6 +28,8 @@ local function restore_ui_hl()
   vim.api.nvim_set_hl(0, 'markdownCodeDelimiter',       { link = 'Normal' })
   vim.api.nvim_set_hl(0, '@markup.raw.markdown_inline', { link = 'Normal' })
   vim.api.nvim_set_hl(0, 'RenderMarkdownCodeInline',    { link = 'Normal' })
+  -- JSON の // コメント: 標準はエラー表示（赤背景・白文字）なので、通常のコメントの色にする
+  vim.api.nvim_set_hl(0, 'jsonCommentError', { link = 'Comment' })
 end
 vim.api.nvim_create_autocmd({ 'VimEnter', 'ColorScheme' }, { callback = restore_ui_hl })
 
