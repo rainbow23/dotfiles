@@ -3,6 +3,7 @@
 -- ペイン名は、フォルダならそのフォルダ名、ファイルならファイルがあるフォルダ名にする
 -- Windows 版 yazi の shell コマンドは sh の書き方が使えないため、シェルを通さず zellij を直接呼ぶ
 -- （日本語や空白を含むパスもそのまま渡せる。mac / Git Bash 共通）
+-- 新しいペインはアクティブなペインに重ねる（スタックにする。スタックに入っていればそこに加える）
 --
 -- 引数 here（C キー）: 新しいペインを作らず、yazi の裏でアクティブな通常のペインを使う
 --   フォルダ: そのペインをフォルダへ移動する（シェルなら cd、Neovim なら :cd）
@@ -126,10 +127,18 @@ return {
 		end
 
 		if not zellij { "action", "toggle-floating-panes" } then return end
+		local args
 		if is_dir then
-			zellij { "action", "new-pane", "--name", name, "--cwd", url }
+			args = { "action", "new-pane", "--name", name, "--cwd", url }
 		else
-			zellij { "run", "--name", name, "--close-on-exit", "--", "nvim", url }
+			args = { "run", "--name", name, "--close-on-exit" }
 		end
+		table.insert(args, "--stacked")
+		if not is_dir then
+			table.insert(args, "--")
+			table.insert(args, "nvim")
+			table.insert(args, url)
+		end
+		zellij(args)
 	end,
 }
