@@ -260,13 +260,23 @@ local function memo_display_color(text, color)
   return (flt and flt.color) or color
 end
 
+-- メモ行の背景色（ソースの行と見分けやすくするため、行全体を薄いグレーにする）
+local MEMO_LINE_BG = '#2a2a2a'
+
+-- メモの仮想行。文字色はメモの色、背景は MemoLineBg（行の右端まで空白で埋めて行全体に色を付ける）
+-- 仮想行は折り返さずウィンドウ幅で切れるため、空白は十分な長さにしておく
+local function memo_virt_lines(text, color)
+  local hl = memo_hl_group(memo_display_color(text, color))
+  return { { { '  📝 ' .. text, { 'MemoLineBg', hl } }, { string.rep(' ', 500), 'MemoLineBg' } } }
+end
+
 -- extmark を配置してバッファ内メモテーブルに登録する
 -- フィルター非適合メモは virt_lines を付けず extmark のみ配置する
 -- （extmark を残すことで非表示中も行編集に位置が追従し、保存時の位置ずれを防ぐ）
 local function memo_set_extmark(bufnr, line0, text, color)
   local opts = {}
   if memo_shown(text) then
-    opts.virt_lines       = { { { '  📝 ' .. text, memo_hl_group(memo_display_color(text, color)) } } }
+    opts.virt_lines       = memo_virt_lines(text, color)
     opts.virt_lines_above = false
   end
   local id = vim.api.nvim_buf_set_extmark(bufnr, memo_ns, line0, 0, opts)
@@ -285,7 +295,7 @@ local function memo_refresh_buf(bufnr)
     if pos and pos[1] then
       local opts = { id = id }
       if memo_shown(m.text) then
-        opts.virt_lines       = { { { '  📝 ' .. m.text, memo_hl_group(memo_display_color(m.text, m.color)) } } }
+        opts.virt_lines       = memo_virt_lines(m.text, m.color)
         opts.virt_lines_above = false
       end
       vim.api.nvim_buf_set_extmark(bufnr, memo_ns, pos[1], 0, opts)
@@ -904,6 +914,7 @@ end
 
 local function restore_memo_hl()
   vim.api.nvim_set_hl(0, 'MemoHighlight', { fg = memo_color_load(), italic = true })
+  vim.api.nvim_set_hl(0, 'MemoLineBg', { bg = MEMO_LINE_BG })
   -- JSON に保存された個別色の highlight group を再定義する（ColorScheme 変更後に失われるため）
   local data = memo_read_json()
   for _, entries in pairs(data) do
