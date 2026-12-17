@@ -15,6 +15,9 @@ prepend_keymap = [
 	# T: Zellij のフローティングペインの yazi を隠し、通常のペインで開く（yazi は終了せず裏に残る）
 	#    ファイルなら Neovim で開き、フォルダならそのフォルダでシェルを開く（plugins/zellij-open.yazi）
 	{ on = "T", run = "plugin zellij-open", desc = "Hide Yazi and open in tiled pane (file: nvim / folder: shell)" },
+	# C: T と違い新しいペインを作らず、yazi の裏でアクティブなペインをカーソルのフォルダへ移動する（ペイン名も変える）
+	#    ファイルならファイルがあるフォルダへ移動して開く。シェル（cd / nvim）と Neovim（:cd / :edit）で使える
+	{ on = "C", run = "plugin zellij-open here", desc = "Move the active tiled pane to the hovered folder (file: open it)" },
 
 	# q: 今のタブだけ閉じる（最後のタブなら終了）。誤って q でタブが全部消えるのを防ぐ
 	{ on = "q", run = "close", desc = "Close current tab (quit if last)" },
