@@ -3,7 +3,23 @@
 alias hsn='hostname'
 alias ez='exec zsh -l'
 alias cl='clear'
-alias y='yazi'
+# y: yazi を起動する。O の一覧の Move path で終了したときだけ、このシェルをそのフォルダへ移動する
+# （yazi からは起動元のシェルのフォルダを変えられないため、終了後にシェル側で cd する）
+# q などで普通に終了したときは移動しない。移動先は zellij-open プラグインが YAZI_MOVE_FILE に書き込む
+unalias y 2> /dev/null
+y() {
+  local tmp dir
+  tmp="$(mktemp "${TMPDIR:-/tmp}/yazi-move.XXXXXX")" || return
+  # Git Bash: Windows 版 yazi が読めるパス（C:/...）にして渡す
+  if command -v cygpath > /dev/null 2>&1; then
+    YAZI_MOVE_FILE="$(cygpath -m "$tmp")" yazi "$@"
+  else
+    YAZI_MOVE_FILE="$tmp" yazi "$@"
+  fi
+  dir="$(cat -- "$tmp")"
+  rm -f -- "$tmp"
+  if [ -n "$dir" ] && [ -d "$dir" ]; then cd "$dir"; fi
+}
 ## -------------------------------------
 # abbrev-alias
 ## -------------------------------------

@@ -9,6 +9,11 @@
 --   フォルダ: そのペインをフォルダへ移動する（シェルなら cd、Neovim なら :cd）
 --   ファイル: ファイルがあるフォルダへ移動してファイルを開く（シェルなら cd して nvim、Neovim なら :cd して :edit）
 --   どちらもペイン名を T と同じ名前に変える。シェル / Neovim 以外が動いているペインには何もしない
+--
+-- 引数 move（O の一覧の Move path。yazi.toml の opener から呼ぶ）: フォルダへ移動するだけ（ファイルは開かない）
+--   移動先はカーソルがフォルダならそのフォルダ、ファイルならファイルがあるフォルダ
+--   y（etc/alias.sh）から起動した yazi: 移動先を YAZI_MOVE_FILE に書いて終了し、起動元のシェルが cd する
+--   それ以外（Zellij のフローティングペイン）: here と同じく裏のアクティブなペインを移動する
 
 local hovered = ya.sync(function()
 	local h = cx.active.current.hovered
@@ -81,13 +86,19 @@ local function sh_quote(s) return "'" .. s:gsub("'", "'\\''") .. "'" end
 -- Vim 用: fnameescape() に渡す '...' の形にする（中の ' は '' にする）
 local function vim_str(s) return "'" .. s:gsub("'", "''") .. "'" end
 
-local function open_here(url, is_dir, name, dir)
+-- open_file: ファイルのときにファイルも開くか（here: 開く / move: 開かない）
+local function open_here(url, is_dir, name, dir, open_file)
 	-- yazi 自身がフローティングペインのときだけ使える（隠すと裏の通常のペインにフォーカスが移る）
+	if not os.getenv("ZELLIJ_PANE_ID") then
+		return notify_error(open_file and "Zellij のフローティングペインの Yazi で使ってください"
+			or "y で起動した Yazi か、Zellij のフローティングペインの Yazi で使ってください")
+	end
 	local panes, err = terminal_panes()
 	if not panes then return notify_error(err) end
 	local self = panes[tonumber(os.getenv("ZELLIJ_PANE_ID") or "")]
 	if not (self and self.is_floating) then
-		return notify_error("フローティングペインの Yazi で使ってください")
+		return notify_error(open_file and "フローティングペインの Yazi で使ってください"
+			or "y で起動した Yazi か、フローティングペインの Yazi で使ってください")
 	end
 
 	if not zellij { "action", "toggle-floating-panes" } then return end
@@ -105,16 +116,25 @@ local function open_here(url, is_dir, name, dir)
 	if kind == "shell" then
 		-- Ctrl+u で入力途中の文字を消してから実行する
 		keys = "\21cd -- " .. sh_quote(dir)
-		if not is_dir then keys = keys .. " && nvim -- " .. sh_quote(url) end
+		if open_file and not is_dir then keys = keys .. " && nvim -- " .. sh_quote(url) end
 	else
 		-- Esc でノーマルモードに戻してから実行する
 		keys = "\27:exe 'cd' fnameescape(" .. vim_str(dir) .. ")"
-		if not is_dir then keys = keys .. " | exe 'edit' fnameescape(" .. vim_str(url) .. ")" end
+		if open_file and not is_dir then keys = keys .. " | exe 'edit' fnameescape(" .. vim_str(url) .. ")" end
 	end
 
 	local target = "terminal_" .. pane.id
 	zellij { "action", "rename-pane", "--pane-id", target, name }
 	zellij { "action", "write-chars", "--pane-id", target, keys .. "\r" }
+end
+
+-- y から起動した yazi: 移動先を書き込んで終了する（起動元のシェルが cd する）
+local function move_shell(dir)
+	local f, err = io.open(os.getenv("YAZI_MOVE_FILE"), "w")
+	if not f then return notify_error(tostring(err)) end
+	f:write(dir)
+	f:close()
+	ya.emit("quit", {})
 end
 
 return {
@@ -123,7 +143,11 @@ return {
 		if not url then return end
 
 		if job.args[1] == "here" then
-			return open_here(url, is_dir, name, dir)
+			return open_here(url, is_dir, name, dir, true)
+		end
+		if job.args[1] == "move" then
+			if os.getenv("YAZI_MOVE_FILE") then return move_shell(dir) end
+			return open_here(url, is_dir, name, dir, false)
 		end
 
 		if not zellij { "action", "toggle-floating-panes" } then return end

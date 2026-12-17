@@ -29,13 +29,23 @@ reveal = [
 	{ run = "termux-open %d1",      desc = "Reveal", for = "android" },
 ]
 
-# O の一覧（Open with）を Reveal / Open / nvim の順にする（標準はファイルの種類ごとに並びが違う）
+# Move path（O の一覧の最後）: カーソルのフォルダ（ファイルならファイルがあるフォルダ）へ移動する（plugins/zellij-open.yazi）
+# y で起動した yazi なら終了して起動元のシェルが移動し、Zellij のフローティングペインなら裏のアクティブなペインが移動する
+move = [
+	{ run = "ya emit plugin zellij-open move", desc = "Move path", orphan = true },
+]
+
+# O の一覧（Open with）を Reveal / Open / nvim / Move path の順にする（標準はファイルの種類ごとに並びが違う）
 # 一覧の先頭は標準の Enter でも使われるが、Enter は smart-open プラグインで nvim を直接開くので影響しない
 [open]
 rules = [
-	{ url = "*/", use = [ "reveal", "open", "edit" ] },
-	{ url = "*",  use = [ "reveal", "open", "edit" ] },
+	{ url = "*/", use = [ "reveal", "open", "edit", "move" ] },
+	{ url = "*",  use = [ "reveal", "open", "edit", "move" ] },
 ]
+
+# O の一覧のタイトル（Move path を加えたので「開く」だけでなく「移動」も表す）
+[pick]
+open_title = "Open with or Move path:"
 
 # ファイルの種類（MIME）を中身ではなく拡張子・ファイル名で判定する（plugins/mime-ext.yazi）
 # 標準は file コマンドで各ファイルの先頭を読むため、Box などのクラウドのフォルダを開くと
