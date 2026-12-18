@@ -32,6 +32,11 @@ prepend_keymap = [
 	{ on = ["t", "m", "k"], run = "tab_swap 1", desc = "Move the current tab to the right" },
 	{ on = ["t", "m", "j"], run = "tab_swap -1", desc = "Move the current tab to the left" },
 
+	# Z: zoxide の履歴から選んで移動する。候補はホームを ~ にした短い表示（plugins/zoxide-short.yazi。標準の Z を置き換える）
+	{ on = "Z", run = "plugin zoxide-short", desc = "Jump to a directory via zoxide (short paths)" },
+	# g s: Yazi を起動して最初に開いたフォルダへ戻る（plugins/go-start.yazi。init.lua で setup）
+	{ on = ["g", "s"], run = "plugin go-start", desc = "Go to startup directory" },
+
 	# F: 入力しながら絞り込み、1件になったらそのまま開く（plugins/smart-filter.yazi。Enter で開くファイルは smart-open と同じ開き方。標準の f は残す）
 	{ on = "F", run = "plugin smart-filter", desc = "Smart filter" },
 	# i: プレビューを最大化 / 元に戻す、I: プレビューを隠す / 表示する（plugins/toggle-pane.yazi）
