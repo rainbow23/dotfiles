@@ -42,4 +42,16 @@ prepend_keymap = [
 	# i: プレビューを最大化 / 元に戻す、I: プレビューを隠す / 表示する（plugins/toggle-pane.yazi）
 	{ on = "i", run = "plugin toggle-pane max-preview", desc = "Maximize or restore the preview pane" },
 	{ on = "I", run = "plugin toggle-pane min-preview", desc = "Show or hide the preview pane" },
+
+	# d d: ゴミ箱へ移動、d D: 完全に削除。誤操作を防ぐため 2 文字にする（標準の d は使えなくなる）
+	{ on = ["d", "d"], run = "remove", desc = "Trash selected files" },
+	{ on = ["d", "D"], run = "remove --permanently", desc = "Permanently delete selected files" },
+	# D: 標準の「完全に削除」を無効にする（d D を使う）
+	{ on = "D", run = "noop", desc = "Disabled (use d D to delete permanently)" },
+]
+
+[confirm]
+prepend_keymap = [
+	# Enter: 削除などの確認画面で Enter を押しても実行せず取り消す（実行は y だけ）
+	{ on = "<Enter>", run = "close", desc = "Cancel (use y to confirm)" },
 ]
