@@ -86,8 +86,10 @@ keybinds {
         bind ">" { BreakPaneRight; SwitchToMode "Normal"; }
         bind "Up" { MoveFocus "Up"; SwitchToMode "Normal"; }
         // タブ選択 (fzf): prefix + k (tmux の prefix+k 相当)
+        // go-to-tab のあと少し待ってから終了する。Git Bash ではすぐ終了すると、このペインが閉じる処理が先に
+        // 動いてタブ移動が効かず、元のタブのフローティングペインがアクティブになることがあるため
         bind "k" {
-            Run "bash" "-c" "tab_names=$(zellij action query-tab-names); [ -z \"$tab_names\" ] && exit 0; selected=$(echo \"$tab_names\" | nl -ba -w1 -s': ' | fzf --prompt='select-tab> ' +m --height=100% --reverse); [ -z \"$selected\" ] && exit 0; idx=$(echo \"$selected\" | cut -d: -f1); zellij action go-to-tab \"$idx\"" {
+            Run "bash" "-c" "tab_names=$(zellij action query-tab-names); [ -z \"$tab_names\" ] && exit 0; selected=$(echo \"$tab_names\" | nl -ba -w1 -s': ' | fzf --prompt='select-tab> ' +m --height=100% --reverse); [ -z \"$selected\" ] && exit 0; idx=$(echo \"$selected\" | cut -d: -f1); zellij action go-to-tab \"$idx\"; sleep 0.3" {
                 floating true
                 close_on_exit true
             }
