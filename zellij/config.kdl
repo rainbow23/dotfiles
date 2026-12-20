@@ -32,6 +32,9 @@ keybinds {
         bind "Alt L" { MovePane "Right"; }
         // アクティブなペインの全画面表示トグル: Alt+d（prefix + z と同じ。どのペインでも使える。Alt+z は押しにくいため変更）
         bind "Alt d" { ToggleFocusFullscreen; }
+        // ペイン全体の拡大 / 縮小: Alt + u / Alt + y（フローティングペインにも効く。標準の Alt + = / - は記号キーの配列差で効かないことがあるため）
+        bind "Alt u" { Resize "Increase"; }
+        bind "Alt y" { Resize "Decrease"; }
         // タブ間移動: Alt+i / Alt+o（デフォルトのタブ位置移動 MoveTab を上書き）
         bind "Alt i" { GoToPreviousTab; }
         bind "Alt o" { GoToNextTab; }
@@ -61,6 +64,9 @@ keybinds {
         bind "K" { Resize "Increase Up"; }
         bind "H" { Resize "Increase Left"; }
         bind "L" { Resize "Increase Right"; }
+        // ペイン全体の拡大 / 縮小: prefix + e / r（フローティングペインにも効く。Alt + = / - は記号キーの配列差で効かないことがあるため文字キーにする）
+        bind "e" { Resize "Increase"; }
+        bind "r" { Resize "Decrease"; }
         // スクロール: prefix + v / [
         bind "v" { SwitchToMode "Scroll"; }
         bind "[" { SwitchToMode "Scroll"; }
