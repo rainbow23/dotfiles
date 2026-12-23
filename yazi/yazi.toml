@@ -63,6 +63,11 @@ prepend_fetchers = [
 prepend_previewers = [
 	{ url = "*/",        run = "folder" },
 	{ url = "**/Box/**", run = "noop" },
+	# mime-ext が知らない拡張子（cs / pro など）は application/octet-stream（バイナリ扱い）に、xml / bat / kdl などはテキスト以外の種類になり
+	# プレビューが出ないため、テキストのソースコードは拡張子で code（シンタックスハイライト付きのテキスト表示）を使う
+	{ url = "*.{cs,csproj,sln,razor,cshtml,kt,kts,swift,vue,ps1,gradle,pro,xml,xsl,xsd,properties,bat,kdl}", run = "code" },
+	# 種類が分からないファイル（_tigrc など拡張子のないファイル）: 中身がテキストならテキスト表示にする（plugins/text-fallback.yazi）
+	{ mime = "application/octet-stream", run = "text-fallback" },
 ]
 prepend_preloaders = [
 	{ url = "**/Box/**", run = "noop" },
