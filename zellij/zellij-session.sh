@@ -30,16 +30,22 @@ zellij-select-session() {
 
 alias zs='zellij-select-session'
 
-# ターミナルのペインを 1 行ずつ「id floating suppressed tab_id」の形で出す（1/0。プラグインは除く）
+# ターミナルのペインを 1 行ずつ「id floating suppressed tab_id x y columns rows focused」の形で出す（1/0。プラグインは除く）
 _zellij-terminal-panes() {
   zellij action list-panes -s -t -j 2>/dev/null | awk '
     function flag(v) { return v ~ /true/ ? 1 : 0 }
-    /^    "id":/            { gsub(/[^0-9]/, "", $2); id = $2 }
+    function num(v) { gsub(/[^0-9]/, "", v); return v }
+    /^    "id":/            { id = num($2) }
     /^    "is_plugin":/     { plugin = flag($2) }
     /^    "is_floating":/   { floating = flag($2) }
     /^    "is_suppressed":/ { suppressed = flag($2) }
-    /^    "tab_id":/        { gsub(/[^0-9]/, "", $2); tab = $2 }
-    /^  }/                  { if (!plugin) print id, floating, suppressed, tab }
+    /^    "is_focused":/    { focused = flag($2) }
+    /^    "tab_id":/        { tab = num($2) }
+    /^    "pane_x":/        { x = num($2) }
+    /^    "pane_y":/        { y = num($2) }
+    /^    "pane_columns":/  { cols = num($2) }
+    /^    "pane_rows":/     { rows = num($2) }
+    /^  }/                  { if (!plugin) print id, floating, suppressed, tab, x, y, cols, rows, focused }
   '
 }
 
@@ -95,3 +101,60 @@ zellij-float-to-stack() {
 }
 
 alias zstack='zellij-float-to-stack'
+
+# zellij-float-max - Alt+d から使う。アクティブなペインを大きく表示する / 元に戻す
+#   - フローティングペイン: 画面の 90%（中央）にする。もう一度押すと元の位置・大きさに戻す
+#   - 通常のペイン: 全画面にする / 元に戻す（Zellij 標準の ToggleFocusFullscreen と同じ）
+#   - Alt+d はこの関数を動かすペインを in_place で開く。アクティブなペインはこのペインで一時的に置き換えられるので、
+#     隠れたペイン（suppressed）を対象にする（zstack --replaced と同じ探し方）。隠れたペインは is_floating が
+#     false になるため、フローティングかどうかは置き換えたこのペインで判定する
+#   - タブに通常のペインが 1 つだけのときなどは置き換えにならず、このペインがフローティングで開く。そのときは
+#     隠れたペインがないので、同じタブでフォーカスしている通常のペインを対象にする
+#   - 元の位置・大きさは一時ファイルに覚えておく（90% にしたあとでマウスで動かしても、戻すと 90% にする前に戻る）
+zellij-float-max() {
+  local panes self target id state
+  panes=$(_zellij-terminal-panes)
+  self=$(awk -v id="$ZELLIJ_PANE_ID" '$1 == id' <<< "$panes")
+  [[ -z $self ]] && return 1
+  local tab floating replaced=1
+  tab=$(awk '{ print $4 }' <<< "$self")
+  floating=$(awk '{ print $2 }' <<< "$self")
+  target=$(awk -v tab="$tab" '$3 == 1 && $4 == tab' <<< "$panes")
+  if [[ -z $target ]]; then
+    replaced=0 floating=0
+    target=$(awk -v tab="$tab" '$2 == 0 && $3 == 0 && $4 == tab && $9 == 1' <<< "$panes")
+  fi
+  if [[ -z $target || $(wc -l <<< "$target") -gt 1 ]]; then
+    echo "Could not find the pane to resize."
+    return 1
+  fi
+  id=$(awk '{ print $1 }' <<< "$target")
+
+  if [[ $floating == 0 ]]; then
+    if [[ $replaced == 1 ]]; then
+      # 隠れたペインを全画面にしても、このペインが閉じて元のペインに戻ると解除される。
+      # このペインの全画面の状態は元のペインに引き継がれるので、このペインを切り替える
+      zellij action toggle-fullscreen --pane-id "terminal_$ZELLIJ_PANE_ID"
+    else
+      # このペインを開いたときに表示されたフローティングペインを隠し、押す前の状態に戻してから切り替える
+      zellij action hide-floating-panes
+      zellij action toggle-fullscreen --pane-id "terminal_$id"
+    fi
+    return
+  fi
+
+  state="${TMPDIR:-/tmp}/zellij-float-max-${ZELLIJ_SESSION_NAME}-$id"
+  local x y w h
+  if [[ -f $state ]]; then
+    read -r x y w h < "$state"
+    rm -f -- "$state"
+  else
+    awk '{ print $5, $6, $7, $8 }' <<< "$target" > "$state"
+    x=5% y=5% w=90% h=90%
+  fi
+  # 置き換えたペインが閉じたとき元のペインがどちらの大きさで戻っても同じになるよう、両方を変える
+  local p
+  for p in "$id" "$ZELLIJ_PANE_ID"; do
+    zellij action change-floating-pane-coordinates --pane-id "terminal_$p" --x "$x" --y "$y" --width "$w" --height "$h"
+  done
+}

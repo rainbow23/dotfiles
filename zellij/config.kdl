@@ -30,8 +30,15 @@ keybinds {
         bind "Alt J" { MovePane "Down"; }
         bind "Alt K" { MovePane "Up"; }
         bind "Alt L" { MovePane "Right"; }
-        // アクティブなペインの全画面表示トグル: Alt+d（prefix + z と同じ。どのペインでも使える。Alt+z は押しにくいため変更）
-        bind "Alt d" { ToggleFocusFullscreen; }
+        // アクティブなペインを大きく表示する / 元に戻す: Alt+d（Alt+z は押しにくいため変更）
+        // フローティングペインは画面の 90%（中央）、通常のペインは全画面（prefix + z と同じ）にする
+        // （zellij-session.sh の zellij-float-max。in_place でアクティブなペインを一時的に置き換えて実行する）
+        bind "Alt d" {
+            Run "bash" "-c" "source $HOME/dotfiles/zellij/zellij-session.sh && zellij-float-max || sleep 3" {
+                in_place true
+                close_on_exit true
+            }
+        }
         // ペイン全体の拡大 / 縮小: Alt + u / Alt + y（フローティングペインにも効く。標準の Alt + = / - は記号キーの配列差で効かないことがあるため）
         bind "Alt u" { Resize "Increase"; }
         bind "Alt y" { Resize "Decrease"; }
